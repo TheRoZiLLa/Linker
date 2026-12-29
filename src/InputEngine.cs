@@ -34,6 +34,9 @@ internal sealed class InputEngine : IDisposable
 
     public volatile Side Side;
 
+    /// <summary>What the peer's user is dragging over this machine. Empty when the drag ends.</summary>
+    public event Action<string>? CarryChanged;
+
     /// <param name="dropFiles">Called when the user drops files on the peer. Must not block.</param>
     public InputEngine(Action<Task<string[]>> dropFiles) => _dropFiles = dropFiles;
 
@@ -48,14 +51,24 @@ internal sealed class InputEngine : IDisposable
             _send = null;
             GoLocal();
         }
-        _controlled = false;
+        EndControl();
         ReleaseHeld();
     }
 
     private void GoLocal()
     {
         _remote = false;
+        if (_carry == null) return;
         _carry = null;
+        SendCarry("");
+    }
+
+    private void SendCarry(string text) => _send?.Invoke(Message.Create(MessageType.Carry, text));
+
+    private void EndControl()
+    {
+        _controlled = false;
+        CarryChanged?.Invoke("");
     }
 
     // ---- Hooks ----
@@ -158,6 +171,7 @@ internal sealed class InputEngine : IDisposable
             if (button == LeftButton && _carry is { } files)
             {
                 _carry = null;
+                SendCarry("");
                 _dropFiles(files);
                 return true;
             }
@@ -186,8 +200,27 @@ internal sealed class InputEngine : IDisposable
         }
         _remote = true;
         Send(MessageType.Enter, (int)Side.Opposite(), Geometry.Ratio(Side, target, Desktop));
+        if (_carry is { } files)
+        {
+            SendCarry("กำลังลากไฟล์"); // Show something at once: reading the names takes a moment.
+            files.ContinueWith(ShowCarriedNames);
+        }
         return true;
     }
+
+    private void ShowCarriedNames(Task<string[]> files)
+    {
+        string text = files.IsCompletedSuccessfully ? DescribeFiles(files.Result) : "";
+        lock (_gate)
+            if (_carry == files) SendCarry(text);
+    }
+
+    internal static string DescribeFiles(string[] paths) => paths.Length switch
+    {
+        0 => "",
+        1 => Path.GetFileName(paths[0]),
+        _ => $"{Path.GetFileName(paths[0])} และอีก {paths.Length - 1} รายการ",
+    };
 
     /// <summary>Cancels the local drag, then reads which files it held. They are still selected.</summary>
     private static string[] TakeDraggedFiles(nint source)
@@ -294,8 +327,12 @@ internal sealed class InputEngine : IDisposable
                 Key(vk, scan, extended, down);
                 break;
 
+            case MessageType.Carry:
+                if (_controlled) CarryChanged?.Invoke(Message.Text(message));
+                break;
+
             case MessageType.ReleaseAll:
-                _controlled = false;
+                EndControl();
                 ReleaseHeld();
                 break;
         }
@@ -307,7 +344,7 @@ internal sealed class InputEngine : IDisposable
         var target = new Point(cursor.X + dx, cursor.Y + dy);
         if (_heldButtons.Count == 0 && LeavesDesktop(_entrySide, cursor, target))
         {
-            _controlled = false;
+            EndControl();
             lock (_gate) Send(MessageType.Leave, Geometry.Ratio(_entrySide, target, Desktop));
             return;
         }

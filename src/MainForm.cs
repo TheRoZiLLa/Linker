@@ -10,6 +10,7 @@ internal sealed class MainForm : Form
 {
     private readonly Config _config = Config.Load();
     private readonly InputEngine _engine;
+    private readonly DragBadge _badge = new();
     private PeerLink? _link;
     private string? _lastClipboard;
 
@@ -23,6 +24,7 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         _engine = new InputEngine(files => _link?.DropFiles(files)) { Side = _config.Side };
+        _engine.CarryChanged += text => OnUi(() => _badge.Display(text));
 
         Text = "MouseBridge";
         Font = new Font("Segoe UI", 10);
@@ -198,6 +200,7 @@ internal sealed class MainForm : Form
             _link?.Dispose();
             _engine.Dispose();
             _tray.Dispose();
+            _badge.Dispose();
         }
         base.Dispose(disposing);
     }

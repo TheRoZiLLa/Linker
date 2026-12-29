@@ -5,7 +5,7 @@ namespace MouseBridge;
 
 internal enum MessageType : byte
 {
-    Ping, Layout, Enter, Leave, Move, Button, Wheel, Key, ReleaseAll, Clipboard, FilesReady,
+    Ping, Layout, Enter, Leave, Move, Button, Wheel, Key, ReleaseAll, Clipboard, FilesReady, Carry,
 }
 
 /// <summary>One type byte, then 32-bit integers or UTF-8 text.</summary>

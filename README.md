@@ -5,7 +5,7 @@
 - **คีย์บอร์ดตาม mouse ของเครื่องตัวเอง** เช่น เมื่อ mouse ของ desktop อยู่บน notebook คีย์บอร์ดของ desktop จะพิมพ์ลง notebook ส่วน mouse และคีย์บอร์ดของ notebook ยังทำงานแยกตามปกติ
 - **ภาษาและ Caps Lock เป็นของเครื่องที่รับตัวอักษร** แต่ละเครื่องจำสถานะของตัวเอง
 - **Clipboard** ข้อความที่ copy ใช้ได้ทั้งสองเครื่อง
-- **ลากไฟล์** จาก File Explorer หรือ desktop ข้ามขอบจอไปวางในโฟลเดอร์ของอีกเครื่อง
+- **ลากไฟล์** จาก File Explorer หรือ desktop ข้ามขอบจอไปวางในโฟลเดอร์ของอีกเครื่อง มีป้ายชื่อไฟล์ตาม cursor ระหว่างลาก
 - **ควบคุมโปรแกรมที่รันแบบ Administrator ได้**
 
 ## ติดตั้ง
@@ -74,4 +74,5 @@ dotnet test
 | `src/SecureChannel.cs` | จับคู่และเข้ารหัส |
 | `src/FileTransfer.cs` | ส่งและรับไฟล์ |
 | `src/Autostart.cs` | เริ่มพร้อม Windows ผ่าน Task Scheduler |
+| `src/DragBadge.cs` | ป้ายชื่อไฟล์ระหว่างลากข้ามเครื่อง |
 | `src/Explorer.cs` | อ่านไฟล์ที่เลือกและโฟลเดอร์ปลายทางจาก File Explorer |

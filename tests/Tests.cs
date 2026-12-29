@@ -32,6 +32,17 @@ public class GeometryTests
     }
 }
 
+public class CarryTests
+{
+    [Fact]
+    public void DescribesDraggedFiles()
+    {
+        Assert.Equal("", InputEngine.DescribeFiles([]));
+        Assert.Equal("a.txt", InputEngine.DescribeFiles([@"C:\x\a.txt"]));
+        Assert.Equal("a.txt และอีก 2 รายการ", InputEngine.DescribeFiles([@"C:\x\a.txt", @"C:\x\b", @"C:\x\c"]));
+    }
+}
+
 public class ChannelTests
 {
     internal static (SecureChannel A, SecureChannel B) Pair(string codeA, string codeB)
