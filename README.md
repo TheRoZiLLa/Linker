@@ -13,7 +13,7 @@
 Build บนเครื่องที่มี [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
 ```powershell
-dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist
 ```
 
 คัดลอก `dist\MouseBridge.exe` ไปทั้งสองเครื่อง ไม่ต้องติดตั้ง .NET เพิ่ม
@@ -28,6 +28,14 @@ dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=t
 ปิดหน้าต่างแล้วแอปยังทำงานใน system tray ออกจากแอปได้จากเมนูคลิกขวาที่ไอคอน
 
 ถ้าอีกเครื่องค้าง กด **Ctrl+Alt+F12** เพื่อดึง mouse และคีย์บอร์ดกลับมาทันที
+
+## เริ่มพร้อม Windows
+
+ติ๊ก "เริ่มพร้อม Windows และเชื่อมต่อเอง" แล้วกด "บันทึกและเริ่ม" บนทั้งสองเครื่อง แอปจะคัดลอกตัวเองไป `C:\Program Files\MouseBridge` และสร้าง task ชื่อ `MouseBridge` ใน Task Scheduler ซึ่งเปิดแอปหลัง sign in โดยไม่ถาม UAC เอาติ๊กออกแล้วบันทึกเพื่อยกเลิก
+
+อัปเดตแอป: ออกจากตัวเก่าใน system tray เปิด `.exe` ตัวใหม่ แล้วกด "บันทึกและเริ่ม" อีกครั้ง
+
+ควรจอง IP ของเครื่องที่รอรับไว้ใน router (DHCP reservation) เพราะถ้า IP เปลี่ยน อีกเครื่องจะต่อเองไม่ได้
 
 ## เชื่อมต่อไม่ได้
 
@@ -65,4 +73,5 @@ dotnet test
 | `src/PeerLink.cs` | เชื่อมต่อ ส่งข้อความ และเปิดการโอนไฟล์ |
 | `src/SecureChannel.cs` | จับคู่และเข้ารหัส |
 | `src/FileTransfer.cs` | ส่งและรับไฟล์ |
+| `src/Autostart.cs` | เริ่มพร้อม Windows ผ่าน Task Scheduler |
 | `src/Explorer.cs` | อ่านไฟล์ที่เลือกและโฟลเดอร์ปลายทางจาก File Explorer |

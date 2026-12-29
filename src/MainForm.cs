@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -15,6 +16,7 @@ internal sealed class MainForm : Form
     private readonly TextBox _code = new() { Dock = DockStyle.Fill, AccessibleName = "รหัสจับคู่" };
     private readonly TextBox _address = new() { Dock = DockStyle.Fill, AccessibleName = "IP ของอีกเครื่อง" };
     private readonly ComboBox _side = new() { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "อีกเครื่องอยู่ด้าน" };
+    private readonly CheckBox _autostart = new() { Text = "เริ่มพร้อม Windows และเชื่อมต่อเอง", AutoSize = true };
     private readonly Label _status = new() { AutoSize = true };
     private readonly NotifyIcon _tray = new() { Icon = SystemIcons.Application, Text = "MouseBridge", Visible = true };
 
@@ -38,6 +40,8 @@ internal sealed class MainForm : Form
         _code.Text = _config.GetCode();
         if (_code.Text == "") _code.Text = SecureChannel.NewCode();
 
+        _autostart.Checked = Autostart.IsEnabled();
+
         var save = new Button { Text = "บันทึกและเริ่ม", AutoSize = true };
         save.Click += (_, _) => SaveAndRestart();
         AcceptButton = save;
@@ -50,6 +54,7 @@ internal sealed class MainForm : Form
         AddRow(table, "IP ของอีกเครื่อง", _address);
         AddRow(table, "", new Label { Text = "กรอก IP แค่เครื่องเดียว อีกเครื่องเว้นว่างไว้", AutoSize = true });
         AddRow(table, "อีกเครื่องอยู่ด้าน", _side);
+        AddRow(table, "", _autostart);
         AddRow(table, "สถานะ", _status);
         AddRow(table, "", save);
         AddRow(table, "", new Label { Text = "ดึงกลับมาเครื่องนี้ทันที: Ctrl+Alt+F12", AutoSize = true });
@@ -105,6 +110,16 @@ internal sealed class MainForm : Form
         _config.SetCode(_code.Text);
         _config.Save();
         StartLink();
+        try
+        {
+            if (_autostart.Checked) Autostart.Enable();
+            else Autostart.Disable();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            _autostart.Checked = Autostart.IsEnabled();
+            MessageBox.Show(this, "ตั้งค่าเริ่มพร้อม Windows ไม่สำเร็จ: " + e.Message, Text);
+        }
     }
 
     private void StartLink()
