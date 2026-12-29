@@ -29,6 +29,16 @@ dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=t
 
 ถ้าอีกเครื่องค้าง กด **Ctrl+Alt+F12** เพื่อดึง mouse และคีย์บอร์ดกลับมาทันที
 
+## เชื่อมต่อไม่ได้
+
+ถ้าขึ้นว่า "อีกเครื่องไม่ตอบ" ให้เปิด PowerShell แบบ Administrator บนเครื่องที่ **เว้นช่อง IP ว่าง** แล้วอนุญาตพอร์ตให้เฉพาะเครื่องใน LAN เดียวกัน:
+
+```powershell
+New-NetFirewallRule -DisplayName "MouseBridge" -Direction Inbound -Protocol TCP -LocalPort 47800 -RemoteAddress LocalSubnet -Action Allow
+```
+
+ถ้ายังไม่ได้ ให้ดูใน Windows Defender Firewall ว่ามีกฎ Block ของ MouseBridge หรือไม่ เพราะ Block มีผลเหนือ Allow
+
 ## ข้อจำกัด
 
 - แต่ละเครื่องมี cursor เดียว ถ้าใช้ mouse สองตัวบนเครื่องเดียวกันพร้อมกัน ทั้งคู่จะขยับ cursor ตัวเดียวกัน

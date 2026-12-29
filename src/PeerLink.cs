@@ -198,6 +198,7 @@ internal sealed class PeerLink : IDisposable
     private static string Explain(Exception e) => e switch
     {
         CryptographicException => "รหัสจับคู่ไม่ตรงกัน",
+        OperationCanceledException => "อีกเครื่องไม่ตอบ ตรวจ IP และ Windows Firewall ของเครื่องนั้น",
         _ => "ยังไม่ได้เชื่อมต่อ: " + e.Message,
     };
 
